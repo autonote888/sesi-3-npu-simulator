@@ -2,6 +2,7 @@ import json
 import os
 
 DATA_FILE = "data.json"
+RESULT_FILE = "result.json"
 
 TEMPLATES = {
     "X": [[1, 0, 1],
@@ -110,6 +111,40 @@ def mode_user_input():
         save_pattern(grid)
 
 
+def mode_analyze():
+    try:
+        patterns = load_patterns(DATA_FILE)
+    except FileNotFoundError:
+        print(f"{DATA_FILE} not found.")
+        return
+    except (OSError, ValueError) as e:
+        print(f"Could not read {DATA_FILE}: {e}")
+        return
+
+    print()
+    print(f"[Analyze {DATA_FILE}] {len(patterns)} arrays")
+    results = []
+    for item in patterns:
+        if not isinstance(item, dict):
+            item = {}
+        name = item.get("id", "(no id)")
+        try:
+            grid = item.get("grid")
+            validate_grid(grid)
+            label, scores = classify(grid)
+            print(f"{name}: {label} (X={scores['X']}, +={scores['+']})")
+            results.append({"id": name, "label": label, "scores": scores})
+        except ValueError as e:
+            print(f"{name}: INVALID ({e})")
+            results.append({"id": name, "label": "INVALID", "error": str(e)})
+
+    try:
+        save_json(RESULT_FILE, {"results": results})
+        print(f"Results saved to {RESULT_FILE}.")
+    except OSError as e:
+        print(f"Could not save {RESULT_FILE}: {e}")
+
+
 def main():
     print("=== Mini NPU Simulator ===")
 
@@ -124,7 +159,7 @@ def main():
         if choice == "1":
             mode_user_input()
         elif choice == "2":
-            print("TODO: mode 2")
+            mode_analyze()
         elif choice == "0":
             print("Exiting the program.")
             break
@@ -133,4 +168,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print()
+        print("Exiting the program.")
