@@ -1,3 +1,8 @@
+import json
+import os
+
+DATA_FILE = "data.json"
+
 TEMPLATES = {
     "X": [[1, 0, 1],
           [0, 1, 0],
@@ -66,12 +71,43 @@ def classify(grid):
     return result, scores
 
 
+def load_patterns(path):
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not isinstance(data.get("patterns"), list):
+        raise ValueError("patterns list not found")
+    return data["patterns"]
+
+
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def save_pattern(grid):
+    name = input("Name to save (id): ").strip()
+    try:
+        if os.path.exists(DATA_FILE):
+            patterns = load_patterns(DATA_FILE)
+        else:
+            patterns = []
+        patterns.append({"id": name, "grid": grid})
+        save_json(DATA_FILE, {"patterns": patterns})
+        print(f"Saved to {DATA_FILE}. ({len(patterns)} total)")
+    except (OSError, ValueError) as e:
+        print(f"Could not save to {DATA_FILE}: {e}")
+
+
 def mode_user_input():
     grid = input_grid()
     result, scores = classify(grid)
     print()
     print(f"[MAC score] X={scores['X']}, +={scores['+']}")
     print(f"[Result] {result}")
+
+    answer = input("Save to data.json? (y/n): ").strip().lower()
+    if answer == "y":
+        save_pattern(grid)
 
 
 def main():
