@@ -44,6 +44,22 @@
       "id": "p6",
       "label": "INVALID",
       "error": "Not a 3x3 array"
+    },
+    {
+      "id": "my_x",
+      "label": "X",
+      "scores": {
+        "X": 5,
+        "+": 1
+      }
+    },
+    {
+      "id": "my_plus",
+      "label": "+",
+      "scores": {
+        "X": 1,
+        "+": 5
+      }
     }
   ]
 }
