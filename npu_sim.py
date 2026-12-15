@@ -33,6 +33,17 @@ def input_grid():
     return grid
 
 
+def validate_grid(grid):
+    if not isinstance(grid, list) or len(grid) != 3:
+        raise ValueError("Not a 3x3 array")
+    for row in grid:
+        if not isinstance(row, list) or len(row) != 3:
+            raise ValueError("Not a 3x3 array")
+        for value in row:
+            if type(value) is not int or value not in (0, 1):
+                raise ValueError("Only 0 or 1 allowed")
+
+
 def mac_score(grid, template):
     total = 0
     for i in range(3):
@@ -55,6 +66,14 @@ def classify(grid):
     return result, scores
 
 
+def mode_user_input():
+    grid = input_grid()
+    result, scores = classify(grid)
+    print()
+    print(f"[MAC score] X={scores['X']}, +={scores['+']}")
+    print(f"[Result] {result}")
+
+
 def main():
     print("=== Mini NPU Simulator ===")
 
@@ -67,7 +86,7 @@ def main():
         choice = input("Select: ").strip()
 
         if choice == "1":
-            print(classify(input_grid()))
+            mode_user_input()
         elif choice == "2":
             print("TODO: mode 2")
         elif choice == "0":
