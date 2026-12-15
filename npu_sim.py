@@ -1,3 +1,13 @@
+TEMPLATES = {
+    "X": [[1, 0, 1],
+          [0, 1, 0],
+          [1, 0, 1]],
+    "+": [[0, 1, 0],
+          [1, 1, 1],
+          [0, 1, 0]],
+}
+
+
 def parse_row(text):
     parts = text.split()
     if len(parts) != 3:
@@ -23,6 +33,28 @@ def input_grid():
     return grid
 
 
+def mac_score(grid, template):
+    total = 0
+    for i in range(3):
+        for j in range(3):
+            total += grid[i][j] * template[i][j]
+    return total
+
+
+def classify(grid):
+    scores = {}
+    for name in TEMPLATES:
+        scores[name] = mac_score(grid, TEMPLATES[name])
+
+    if scores["X"] > scores["+"]:
+        result = "X"
+    elif scores["+"] > scores["X"]:
+        result = "+"
+    else:
+        result = "UNKNOWN"
+    return result, scores
+
+
 def main():
     print("=== Mini NPU Simulator ===")
 
@@ -35,7 +67,7 @@ def main():
         choice = input("Select: ").strip()
 
         if choice == "1":
-            print(input_grid())
+            print(classify(input_grid()))
         elif choice == "2":
             print("TODO: mode 2")
         elif choice == "0":
