@@ -10,6 +10,19 @@ def parse_row(text):
     return row
 
 
+def input_grid():
+    print()
+    print("Enter the 3x3 array, 3 values per row (0 or 1, separated by spaces)")
+    grid = []
+    while len(grid) < 3:
+        text = input(f"Row {len(grid) + 1}: ")
+        try:
+            grid.append(parse_row(text))
+        except ValueError as e:
+            print(f"  Invalid input: {e}. Please try again.")
+    return grid
+
+
 def main():
     print("=== Mini NPU Simulator ===")
 
@@ -22,7 +35,7 @@ def main():
         choice = input("Select: ").strip()
 
         if choice == "1":
-            print(parse_row(input("Row 1: ")))
+            print(input_grid())
         elif choice == "2":
             print("TODO: mode 2")
         elif choice == "0":
