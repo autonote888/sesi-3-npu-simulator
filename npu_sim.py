@@ -1,3 +1,15 @@
+def parse_row(text):
+    parts = text.split()
+    if len(parts) != 3:
+        raise ValueError("Enter exactly 3 numbers")
+    row = []
+    for part in parts:
+        if part not in ("0", "1"):
+            raise ValueError("Enter only 0 or 1")
+        row.append(int(part))
+    return row
+
+
 def main():
     print("=== Mini NPU Simulator ===")
 
@@ -10,7 +22,7 @@ def main():
         choice = input("Select: ").strip()
 
         if choice == "1":
-            print("TODO: mode 1")
+            print(parse_row(input("Row 1: ")))
         elif choice == "2":
             print("TODO: mode 2")
         elif choice == "0":
